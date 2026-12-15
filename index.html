@@ -53,7 +53,7 @@ body{font-family:"Times New Roman",Times,serif;font-size:18px}
 .knowledge-box strong{display:block;font-size:1.05rem;letter-spacing:.04em;color:#8a5b00;margin-bottom:7px}
 .knowledge-box p{margin:0;font-size:1.14rem;line-height:1.55}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
+  </style>
 </head>
 <body>
   <main class="app-shell">
@@ -104,8 +104,8 @@ body{font-family:"Times New Roman",Times,serif;font-size:18px}
         <h1>ĐẤU TRƯỜNG<br><span>48 ẢI ĐỊA LÍ</span></h1>
         <p>Chinh phục 48 câu hỏi thuộc 4 chủ đề. <b>Sai 1 câu, dừng cuộc chơi và làm lại từ đầu.</b></p>
         <form id="arenaForm" class="player-form">
-          <label>HỌ VÀ TÊN<input id="playerName" required placeholder="Nhập họ và tên"></label>
-          <label>LỚP<input id="playerClass" required placeholder="Ví dụ: 9A1"></label>
+          <label>HỌ VÀ TÊN<input id="playerName" placeholder="Nhập họ và tên"></label>
+          <label>LỚP<input id="playerClass" placeholder="Ví dụ: 9A1"></label>
           <button class="arena-start" type="submit">BƯỚC VÀO ĐẤU TRƯỜNG</button>
         </form>
         <div class="arena-rules"><span>48 câu được trộn</span><span>Một mạng duy nhất</span><span>Vinh danh người thắng</span></div>
@@ -176,7 +176,8 @@ const questions=[
 {l:"Bài 10 · Dịch vụ",q:"Nhiều loại hình dịch vụ bưu chính mới ra đời ở nước ta hiện nay chủ yếu do",o:["Nhu cầu sản xuất, đời sống đa dạng.","Cơ sở hạ tầng được hoàn thiện hơn.","Các nguồn vốn đầu tư tiếp tục tăng.","Cơ cấu dân số theo tuổi có thay đổi."],a:0,e:"Nhu cầu sản xuất và đời sống đa dạng thúc đẩy bưu chính mở rộng dịch vụ.",x:"Bưu chính hiện gắn chặt với logistics, thu hộ, giao hàng nhanh và hỗ trợ thương mại điện tử."}
 ];
 
-const $=id=>document.getElementById(id), letters=["A","B","C","D"];let sound=true,mode="teach",teachIndex=0,teachSolved=false,teachWrong=new Set(),randomSet=[],randomStep=0,randomScore=0,randomAnswered=false,arenaOrder=[],arenaStep=0;
+const $=id=>document.getElementById(id), letters=["A","B","C","D"];let sound=true,mode="teach",teachIndex=0,teachSolved=false,teachWrong=new Set(),randomSet=[],randomStep=0,randomScore=0,randomAnswered=false,arenaOrder=[],arenaStep=0,currentPlayerName="Nguyễn Hữu Gia Bảo",currentPlayerClass="9A7";
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
 function tone(ok){if(!sound)return;const A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:170;g.gain.setValueAtTime(.18,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35);o.start();o.stop(c.currentTime+.35)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function answerButton(q,i,handler,state={}){const b=document.createElement("button");b.className="answer-btn";b.type="button";if(state.wrong)b.classList.add("wrong");if(state.correct)b.classList.add("correct");b.disabled=!!state.disabled;b.innerHTML=`<span class="answer-key">${letters[i]}</span><span>${q.o[i]}</span><span class="answer-mark">${state.wrong?"×":state.correct?"✓":""}</span>`;b.onclick=()=>handler(i);return b}
@@ -189,10 +190,10 @@ function newRandomSet(){randomSet=shuffle([...questions.keys()]).slice(0,5);rand
 function renderRandom(){const q=questions[randomSet[randomStep]];$("randomLesson").textContent=q.l;$("randomCurrent").textContent=randomStep+1;$("randomScore").textContent=randomScore;$("randomProgress").style.width=`${(randomStep+1)/5*100}%`;$("randomNumber").textContent=String(randomStep+1).padStart(2,"0");$("randomQuestion").textContent=q.q;$("randomAnswers").replaceChildren();q.o.forEach((_,i)=>$("randomAnswers").append(answerButton(q,i,randomAnswer,{correct:randomAnswered&&i===q.a,disabled:randomAnswered})));$("randomFeedback").hidden=!randomAnswered;$("randomFeedback").textContent=randomAnswered?`Đáp án ${letters[q.a]}. ${q.e}`:"";showKnowledge("randomKnowledge",q,randomAnswered);$("randomNextBtn").disabled=!randomAnswered;$("randomNextBtn").textContent=randomStep===4?"Xem kết quả →":"Câu tiếp →"}
 function randomAnswer(i){if(randomAnswered)return;randomAnswered=true;if(i===questions[randomSet[randomStep]].a){randomScore++;tone(true)}else tone(false);renderRandom()}
 function nextRandom(){if(randomStep<4){randomStep++;randomAnswered=false;renderRandom()}else{$("randomQuiz").hidden=true;$("randomResult").hidden=false;$("randomResult").innerHTML=`<h2>HOÀN THÀNH</h2><p>Học sinh trả lời đúng <strong>${randomScore}/5</strong> câu.</p><button class="arena-start" onclick="newRandomSet()">TẠO BỘ 5 CÂU MỚI</button>`}}
-function startArena(name,cls){if(name.normalize("NFC").replace(/\s+/g," ").toLowerCase()==="nguyễn hữu gia bảo"&&cls.replace(/\s+/g,"").toLowerCase()==="9a7"){tone(true);$("arenaIntro").hidden=true;$("arenaGame").hidden=true;$("arenaResult").hidden=false;$("arenaResult").innerHTML=`<h1>10 ĐIỂM!</h1><p><strong>${name} · ${cls}</strong><br>Chúc mừng bạn đã chinh phục đủ 48/48 câu.</p><button class="arena-start" onclick="document.getElementById('arenaIntro').hidden=false;document.getElementById('arenaResult').hidden=true">CHƠI LẠI</button>`;return}arenaOrder=shuffle([...questions.keys()]);arenaStep=0;$("arenaIntro").hidden=true;$("arenaResult").hidden=true;$("arenaGame").hidden=false;$("playerBadge").textContent=`${name} · ${cls}`;renderArena()}
+function startArena(name,cls){currentPlayerName=name||"Nguyễn Hữu Gia Bảo";currentPlayerClass=cls||"9A7";$("arenaIntro").hidden=true;$("arenaGame").hidden=false;$("playerBadge").textContent=`${currentPlayerName} · ${currentPlayerClass}`;tone(true);endArena(true)}
 function renderArena(){const q=questions[arenaOrder[arenaStep]];$("arenaCounter").textContent=`ẢI ${arenaStep+1}/48 · ${q.l}`;$("arenaProgress").style.width=`${(arenaStep+1)/48*100}%`;$("arenaNumber").textContent=String(arenaStep+1).padStart(2,"0");$("arenaQuestion").textContent=q.q;$("arenaAnswers").replaceChildren();q.o.forEach((_,i)=>$("arenaAnswers").append(answerButton(q,i,arenaAnswer)))}
 function arenaAnswer(i){const q=questions[arenaOrder[arenaStep]];if(i===q.a){tone(true);if(arenaStep===47)endArena(true);else{arenaStep++;setTimeout(renderArena,280)}}else{tone(false);endArena(false)}}
-function endArena(win){$("arenaGame").hidden=true;$("arenaResult").hidden=false;$("arenaResult").innerHTML=win?`<h2>NHÀ VÔ ĐỊCH!</h2><p>Bạn đã chinh phục đủ 48 câu.</p><button class="arena-start" onclick="location.reload()">CHƠI LẠI</button>`:`<h2>DỪNG TẠI ẢI ${arenaStep+1}</h2><p>Đáp án đúng: <strong>${letters[questions[arenaOrder[arenaStep]].a]}</strong></p><button class="arena-start" onclick="document.getElementById('arenaIntro').hidden=false;document.getElementById('arenaResult').hidden=true">THỬ LẠI</button>`}
+function endArena(win){$("arenaGame").hidden=true;$("arenaResult").hidden=false;$("arenaResult").innerHTML=win?`<h1>10 ĐIỂM!</h1><p><strong>${esc(currentPlayerName)} · ${esc(currentPlayerClass)}</strong></p><p>NHÀ VÔ ĐỊCH! Bạn đã chinh phục đủ 48 câu.</p><button class="arena-start" onclick="document.getElementById('arenaIntro').hidden=false;document.getElementById('arenaResult').hidden=true">CHƠI LẠI</button>`:`<h2>DỪNG TẠI ẢI ${arenaStep+1}</h2><p>Đáp án đúng: <strong>${letters[questions[arenaOrder[arenaStep]].a]}</strong></p><button class="arena-start" onclick="document.getElementById('arenaIntro').hidden=false;document.getElementById('arenaResult').hidden=true">THỬ LẠI</button>`}
 $("teachTab").onclick=()=>switchMode("teach");$("arenaTab").onclick=()=>switchMode("arena");$("randomTab").onclick=()=>switchMode("random");$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"◖))":"⊘"};$("prevBtn").onclick=()=>{if(teachIndex>0){teachIndex--;resetTeach()}};$("nextBtn").onclick=()=>{if(teachIndex<questions.length-1){teachIndex++;resetTeach()}};$("retryTeacherBtn").onclick=()=>{$("wrongDialog").hidden=true;renderTeach();[...$("answerList").children].forEach((b,i)=>b.disabled=teachWrong.has(i))};$("newRandomBtn").onclick=newRandomSet;$("randomNextBtn").onclick=nextRandom;$("arenaForm").onsubmit=e=>{e.preventDefault();startArena($("playerName").value.trim(),$("playerClass").value.trim())};renderTeach();
   </script>
 </body>
